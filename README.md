@@ -34,7 +34,7 @@
 ## ☕ 1. Core Java
 
 - [ ] Java Fundamentals
-# ☕ Java Object Class – Complete Guide
+# ☕ Java Object Class 
 
 ![Java](https://img.shields.io/badge/Java-Core%20Java-orange?logo=openjdk)
 ![Topic](https://img.shields.io/badge/Topic-Object%20Class-blue)
@@ -429,19 +429,6 @@ Important points:
 
 ---
 
-# 💡 Key Takeaways
-
-- Object is the root class of the Java class hierarchy.
-- Every Java class implicitly or explicitly inherits from Object.
-- `toString()` provides a string representation.
-- `equals()` and `hashCode()` define object equality and hashing.
-- `getClass()` provides runtime class information.
-- `clone()` performs a shallow copy by default.
-- `wait()`, `notify()` and `notifyAll()` support thread communication.
-- `finalize()` is deprecated and should be avoided.
-
----
-
 ## 🚀 Keep Learning Java!
 
 **Core Java → Advanced Java → Spring Boot → Microservices → System Design**
@@ -449,6 +436,496 @@ Important points:
 ⭐ If you find this guide useful, don't forget to star the repository!
 
 **Happy Coding! ☕**
+
+# 🧠 Java Memory Management 
+
+![Java](https://img.shields.io/badge/Java-Core%20Java-orange?logo=openjdk)
+![JVM](https://img.shields.io/badge/JVM-Memory%20Management-blue)
+![Level](https://img.shields.io/badge/Level-Intermediate%20%7C%20Advanced-success)
+![Topic](https://img.shields.io/badge/Topic-Java%20Internals-purple)
+
+## 📌 Introduction
+
+Java Memory Management is the process of allocating, organizing, and reclaiming memory during program execution.
+
+The **Java Virtual Machine (JVM)** manages memory automatically using different runtime memory areas and Garbage Collection (GC).
+
+### Key Responsibilities
+
+- Allocates memory for objects and arrays.
+- Manages method execution using JVM stack frames.
+- Stores class-related runtime information.
+- Reclaims memory occupied by unreachable objects.
+- Optimizes memory utilization through Garbage Collection.
+
+---
+
+# 🏗️ 1. JVM Memory Architecture
+
+The JVM defines different runtime data areas to manage application memory.
+
+The major runtime data areas are:
+
+1. Method Area
+2. Heap Memory
+3. JVM Stack
+4. PC Register
+5. Native Method Stack
+
+**JVM Memory Architecture:**
+
+```text
+                  JVM ARCHITECTURE
+                         |
+        +----------------+----------------+
+        |                                 |
+   Shared Memory                    Per-Thread Memory
+        |                                 |
+   +------------+                  +----------------+
+   |            |                  |                |
+ Method Area  Heap              JVM Stack       PC Register
+                                  |
+                            Native Method
+                                Stack
+```
+
+**Important:** Heap and method area are shared among threads, while JVM stacks and PC registers are maintained separately for each thread. Native method stacks are also generally thread-specific.
+
+---
+
+# 📚 2. Components of JVM Memory
+
+## 2.1 Method Area
+
+The Method Area stores class-related runtime structures required during program execution.
+
+### Responsibilities
+
+- Stores class metadata.
+- Stores runtime constant pools.
+- Stores method and field information.
+- Stores method-related bytecode information.
+- Shared among all threads.
+
+**Important:** In HotSpot JVM, class metadata is primarily stored in Metaspace, which uses native memory. Static field values are associated with their declaring classes, but their physical storage depends on JVM implementation.
+
+## 2.2 Heap Memory
+
+Heap Memory is the runtime memory area from which memory for objects and arrays is allocated.
+
+### Responsibilities
+
+- Stores objects and arrays.
+- Shared among all threads.
+- Managed by the Garbage Collector.
+- Objects remain until they become eligible for garbage collection and their memory is reclaimed.
+
+**Example:**
+
+```java
+class Employee {
+
+    int id = 101;
+    String name = "Kundan";
+
+    public static void main(String[] args) {
+
+        Employee emp = new Employee();
+
+        System.out.println(emp.id);
+        System.out.println(emp.name);
+    }
+}
+```
+
+**Output:**
+
+```text
+101
+Kundan
+```
+
+**Explanation:**
+
+- `new Employee()` creates an Employee object.
+- The object is allocated on the heap in the normal JVM execution model.
+- `emp` is a local reference variable stored in the main method's stack frame.
+- The object contains its instance fields.
+
+## 2.3 JVM Stack Memory
+
+Each thread has its own JVM stack.
+
+Whenever a method is called, a new stack frame is created.
+
+### Each Stack Frame Contains
+
+- Local Variables
+- Operand Stack
+- Dynamic Linking Information
+- Method Return Information
+
+**Example:**
+
+```java
+public class StackExample {
+
+    public static void main(String[] args) {
+
+        int a = 10;
+        int b = 20;
+
+        int result = calculate(a, b);
+
+        System.out.println(result);
+    }
+
+    static int calculate(int x, int y) {
+
+        int sum = x + y;
+
+        return sum;
+    }
+}
+```
+
+**Output:**
+
+```text
+30
+```
+
+**Explanation:**
+
+1. The main() method creates its stack frame.
+2. Local variables `a`, `b`, and `result` belong to the main method's frame.
+3. Calling calculate() creates another stack frame.
+4. Variables `x`, `y`, and `sum` belong to calculate()'s frame.
+5. After calculate() returns, its stack frame is removed.
+
+## 2.4 PC Register (Program Counter)
+
+Each JVM thread has its own PC register.
+
+### Responsibilities
+
+- Tracks the current JVM instruction being executed.
+- Maintains the execution position for the current thread.
+- Helps support thread scheduling and execution.
+
+For a thread executing a non-native method, the PC register holds the address of the current JVM instruction. Its value is undefined when executing a native method.
+
+## 2.5 Native Method Stack
+
+The Native Method Stack supports the execution of native methods written in languages such as C and C++.
+
+### Responsibilities
+
+- Supports native method execution.
+- Helps Java interact with platform-specific code.
+- Works with JNI (Java Native Interface).
+
+---
+
+# ⚙️ 3. JVM Execution Engine
+
+The Execution Engine executes the bytecode loaded into the JVM.
+
+It mainly consists of:
+
+### 1. Interpreter
+
+Executes Java bytecode instructions one at a time.
+
+### 2. JIT Compiler (Just-In-Time Compiler)
+
+- Identifies frequently executed code.
+- Compiles bytecode into native machine code.
+- Improves application performance.
+
+### 3. Garbage Collector
+
+- Identifies unreachable objects.
+- Reclaims memory occupied by eligible objects.
+- Helps manage heap memory automatically.
+
+---
+
+# 🔗 4. Java Native Interface (JNI)
+
+JNI stands for Java Native Interface.
+
+It acts as a bridge between Java applications and native code written in languages such as C and C++.
+
+### Main Uses
+
+- Access native libraries.
+- Interact with operating-system functionality.
+- Integrate existing native applications.
+- Execute platform-specific operations.
+
+## Native Method Libraries
+
+These libraries contain platform-specific native code.
+
+Examples:
+
+- `.dll` files in Windows.
+- `.so` files in Linux.
+- `.dylib` files in macOS.
+
+---
+
+# 💻 5. Understanding JVM Memory with an Example
+
+**Example:**
+
+```java
+class Geeks {
+
+    // Static field
+    static int v = 100;
+
+    // Instance field
+    int i = 10;
+
+    public void display() {
+
+        // Local variable
+        int s = 20;
+
+        System.out.println(v);
+        System.out.println(i);
+        System.out.println(s);
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        // Object creation
+        Geeks g = new Geeks();
+
+        g.display();
+    }
+}
+```
+
+**Output:**
+
+```text
+100
+10
+20
+```
+
+### Explanation
+
+| Variable | Description |
+|---|---|
+| `v` | Static field associated with the Geeks class |
+| `i` | Instance field belonging to the Geeks object |
+| `g` | Local reference variable in the main() stack frame |
+| `s` | Local variable in the display() stack frame |
+
+**Execution Flow:**
+
+1. JVM loads the required class information.
+2. The static field is initialized.
+3. main() gets its own stack frame.
+4. `new Geeks()` creates an object on the heap.
+5. The local reference `g` refers to that object.
+6. display() creates a new stack frame.
+7. The method executes and prints the values.
+8. The display() stack frame is removed after execution.
+
+**Note:** Actual physical memory placement can vary because of JVM optimizations such as escape analysis and scalar replacement.
+
+---
+
+# ⚖️ 6. Heap Memory vs Stack Memory
+
+| Feature | Heap Memory | Stack Memory |
+|---|---|---|
+| Storage | Objects and arrays | Method frames and local variables |
+| Sharing | Shared among threads | Separate per thread |
+| Allocation | Object and array allocation | Method invocation |
+| Deallocation | Garbage Collection | Frames removed after method completion |
+| Lifetime | Depends on object reachability | Depends on method execution |
+| Organization | JVM/GC implementation dependent | LIFO frame management |
+| Error | OutOfMemoryError | StackOverflowError or OutOfMemoryError |
+
+### Important Differences
+
+**Heap Memory:**
+- Stores objects and arrays.
+- Shared by all application threads.
+- Managed by Garbage Collection.
+- Usually larger than an individual thread stack.
+
+**Stack Memory:**
+- Stores method execution frames.
+- Each thread has its own stack.
+- Supports local variables and method execution.
+- Frames are removed when methods complete.
+
+---
+
+# 🗑️ 7. Garbage Collection in Java
+
+Garbage Collection is the automatic memory management mechanism provided by the JVM.
+
+It identifies objects that are no longer reachable from GC roots and reclaims their memory.
+
+### How Garbage Collection Works
+
+1. Objects are created in heap memory.
+2. Application code uses object references.
+3. Objects become unreachable when no GC root can reach them.
+4. Garbage Collector identifies eligible objects.
+5. Memory is reclaimed according to the selected GC algorithm.
+
+### Example
+
+```java
+public class GarbageCollectionExample {
+
+    public static void main(String[] args) {
+
+        Employee emp = new Employee();
+
+        emp = null;
+
+        // Object becomes eligible for GC
+        System.gc();
+
+        System.out.println("Garbage Collection Requested");
+    }
+}
+
+class Employee {
+}
+```
+
+**Output:**
+
+```text
+Garbage Collection Requested
+```
+
+**Explanation:**
+
+- An Employee object is created.
+- The reference is assigned null.
+- If no other reachable reference points to the object, it becomes eligible for garbage collection.
+- `System.gc()` requests garbage collection but does not guarantee that it will run immediately.
+
+### Types of Garbage Collectors
+
+| Garbage Collector | Description |
+|---|---|
+| Serial GC | Uses a single thread for garbage collection |
+| Parallel GC | Uses multiple threads for GC |
+| G1 GC | Divides the heap into regions |
+| ZGC | Designed for low-latency garbage collection |
+| Shenandoah GC | Focuses on reducing GC pause times |
+
+---
+
+# 🚨 8. Java Memory Errors
+
+### 1. OutOfMemoryError
+
+Occurs when the JVM cannot allocate the requested memory.
+
+Common reasons:
+
+- Excessive object creation.
+- Memory leaks.
+- Insufficient heap memory.
+- Large collections retaining unnecessary objects.
+
+### 2. StackOverflowError
+
+Occurs when a thread's stack exceeds its permitted size.
+
+Common reason:
+
+- Infinite recursion.
+- Excessive nested method calls.
+
+**Example:**
+
+```java
+public class StackOverflowExample {
+
+    public static void display() {
+
+        display();
+    }
+
+    public static void main(String[] args) {
+
+        display();
+    }
+}
+```
+
+**Expected Result:**
+
+```text
+Exception in thread "main" java.lang.StackOverflowError
+```
+
+---
+
+# 🔄 9. How JVM Memory Management Works
+
+The overall execution flow:
+
+1. Class Loader loads required class files.
+2. JVM maintains class-related runtime structures.
+3. Objects and arrays are allocated in heap memory.
+4. Method calls create JVM stack frames.
+5. Execution Engine executes bytecode.
+6. JIT compiler optimizes frequently executed code.
+7. Garbage Collector reclaims memory occupied by unreachable objects.
+
+---
+
+# 🎯 10. Important Java Memory Management Interview Questions
+
+1. What is Java Memory Management?
+2. Explain JVM Memory Architecture.
+3. What is the difference between Heap and Stack?
+4. What is the Method Area?
+5. What is Metaspace in Java?
+6. What is the purpose of the PC Register?
+7. What is a Stack Frame?
+8. What is Garbage Collection?
+9. How does Garbage Collection work internally?
+10. What makes an object eligible for GC?
+11. What are GC Roots?
+12. What is the difference between Minor GC and Full GC?
+13. What is the difference between Serial GC and G1 GC?
+14. What is the difference between ZGC and G1 GC?
+15. What is OutOfMemoryError?
+16. What is StackOverflowError?
+17. What is a Memory Leak in Java?
+18. What is the difference between strong, weak, soft, and phantom references?
+19. What is Escape Analysis?
+20. Can Java applications have memory leaks even with Garbage Collection?
+
+---
+
+## 🚀 Keep Learning Java!
+
+**Core Java → JVM Internals → Garbage Collection → Spring Boot → Microservices → System Design**
+
+⭐ If you find this guide useful, don't forget to star the repository!
+
+**Happy Coding! ☕ Keep Learning & Keep Building.**
 
 - [ ] OOP Concepts
 - [ ] Inheritance, Polymorphism, Abstraction, Encapsulation
